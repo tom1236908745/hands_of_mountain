@@ -58,7 +58,7 @@ LW = 12         # 線の太さ
 
 EXPRESSIONS = [
     "normal", "happy", "surprised", "thinking", "sad",
-    "angry", "wink", "sleepy", "satori", "shy", "blank", "pien", "strain", "calm",
+    "angry", "wink", "sleepy", "satori", "shy", "blank", "pien", "strain", "calm", "tired", "gaan",
 ]
 
 EXPRESSION_LABELS = {
@@ -66,6 +66,7 @@ EXPRESSION_LABELS = {
     "thinking": "考え中", "sad": "しょんぼり", "angry": "ぷんすか",
     "wink": "ウインク", "sleepy": "ねむい", "satori": "悟り", "shy": "てれ",
     "blank": "スン…", "pien": "ぴえん", "strain": "がんばる", "calm": "おだやか",
+    "tired": "おつかれ", "gaan": "ガーン",
 }
 
 
@@ -308,6 +309,32 @@ def _book(pen, c):
         pen.ellipse(x, 760, 34, 30, fill=c["fur"], outline=c["line"], width=9)
 
 
+def _tie(pen, c):
+    """会社員セット：白いえり＋ネクタイ＋社員証（ひも付き）。色は palette の tie / tie_dark で変えられる。"""
+    tie, dark = c.get("tie", (232, 118, 104)), c.get("tie_dark", (190, 86, 78))
+    shirt, sl = (255, 255, 255), c["line"]
+    for sx in (-1, 1):                                    # えり（三角）
+        pts = [(500, 776), (500 + sx * 92, 722), (500 + sx * 70, 800)]
+        pen.polygon(pts, fill=shirt)
+        pen.line(pts + pts[:1], sl, 8)
+    knot = [(474, 760), (526, 760), (516, 796), (484, 796)]
+    pen.polygon(knot, fill=dark)
+    pen.line(knot + knot[:1], sl, 7)
+    body = [(484, 794), (516, 794), (540, 868), (500, 898), (460, 868)]
+    pen.polygon(body, fill=tie)
+    for k in (0, 1, 2):                                   # ななめストライプ
+        y = 816 + k * 26
+        pen.line([(476 + k * 2, y + 10), (528 - k * 2, y - 6)], dark, 7)
+    pen.line(body + body[:1], sl, 7)
+    # 社員証（右胸・ストラップ）
+    pen.line([(612, 742), (636, 806)], (96, 132, 170), 7)
+    card = [(604, 806), (668, 806), (668, 872), (604, 872)]
+    pen.polygon(card, fill=(250, 250, 246))
+    pen.line(card + card[:1], sl, 6)
+    pen.polygon([(616, 818), (640, 818), (640, 842), (616, 842)], fill=(200, 214, 232))
+    pen.line([(616, 856), (656, 856)], (160, 160, 170), 5)
+
+
 def _cheeks(pen, c, strong=False):
     a = 235 if strong else 175
     for x in (318, 682):
@@ -487,7 +514,9 @@ def draw(expression: str = "normal", size: int = 512, talking: bool = False,
     if e == "satori":
         _halo(img, pen, c)
     _body(img, pen, c, costume=(item == "firefly"), glow=lantern, flap=flap)
-    if item == "book":
+    if item in ("tie", "tie_book"):
+        _tie(pen, c)
+    if item in ("book", "tie_book"):
         _book(pen, c)
     elif item == "lantern":
         _lantern(pen, c, lantern)
@@ -542,10 +571,20 @@ def draw(expression: str = "normal", size: int = 512, talking: bool = False,
     elif e == "calm":
         _eye_calm(pen, c, L)
         _eye_calm(pen, c, R)
+    elif e == "tired":                            # 半目＋くま
+        for ctr in (L, R):
+            pen.ellipse(ctr[0], ctr[1] + 44, 34, 11, fill=(150, 130, 170, 120))
+            _dot_eye(pen, c, ctr, (0, 8), r=(25, 22), shine=False)
+            pen.line([(ctr[0] - 34, ctr[1] - 6), (ctr[0] + 34, ctr[1] - 6)], c["eye"], 11)
+    elif e == "gaan":                             # 白目（点が小さい）
+        for ctr in (L, R):
+            pen.circle(ctr[0], ctr[1], 34, fill=c["eye_white"])
+            pen.circle(ctr[0], ctr[1], 34, outline=c["eye"], width=7)
+            pen.circle(ctr[0], ctr[1] + 4, 6, fill=c["eye"])
 
     # --- 口 ---
     kind = {"surprised": "o", "sad": "wobble", "pien": "wobble", "blank": "flat", "angry": "puff",
-            "thinking": "flat", "strain": "wobble"}.get(e, "w")
+            "thinking": "flat", "strain": "wobble", "tired": "flat", "gaan": "wobble"}.get(e, "w")
     _mouth(pen, c, kind, open_=(talking or e == "happy") and kind == "w")
 
     # --- 効果 ---
@@ -569,6 +608,13 @@ def draw(expression: str = "normal", size: int = 512, talking: bool = False,
         for x in (300, 700):                      # ぷくっと力む
             pen.ellipse(x, 645, 50, 32, fill=c["cheek"] + (230,))
         _sweat(pen, c, 800, 450, 20)
+    elif e == "gaan":                             # 青い縦線（ガーン）
+        for i, x in enumerate(range(300, 720, 46)):
+            ln = 120 + 40 * ((i * 37) % 3)
+            pen.line([(x, 400), (x, 400 + ln)], (110, 130, 200, 190), 9)
+        _sweat(pen, c, 790, 470, 22)
+    elif e == "tired":
+        _sweat(pen, c, 230, 520, 16)
     elif e == "blank":
         for x in (380, 620):                       # 縦線（スン…）
             pen.line([(x, 470), (x, 515)], c["line"] + (120,), 5)

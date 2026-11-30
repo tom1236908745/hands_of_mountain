@@ -317,6 +317,72 @@ class Mix:
         """花が咲く「ぽんっ」（効果音なので、曲を止めていても鳴る）。"""
         self._bell(note, t, vel=vel, decay=0.5)
 
+    # ---------------------------------------------------------- イマドキ演出用（会社員シリーズ）
+    def kick(self, t, vel=0.35):
+        tt = self._env_t(0.3)
+        f = 48 + 90 * np.exp(-tt * 35)
+        sig = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-tt * 10)
+        self._add(self.dry, t, _pan(sig * vel, 0))
+
+    def clap(self, t, vel=0.16):
+        n = int(0.16 * SR)
+        sig = self._noise(n, 900, 5000)
+        tt = np.arange(n) / SR
+        env = sum(np.exp(-np.maximum(tt - d, 0) * 60) * (tt >= d) for d in (0, 0.011, 0.022)) / 2
+        self._add(self.dry, t, _pan(sig * env * vel, 0.05))
+
+    def hat(self, t, vel=0.05, pan=-0.3):
+        n = int(0.045 * SR)
+        sig = self._noise(n, 6500, 15000) * np.exp(-self._env_t(0.045) * 80)
+        self._add(self.dry, t, _pan(sig * vel, pan))
+
+    def alarm(self, t0, t1, vel=0.12):
+        """スマホのアラーム（ピピピッ ピピピッ）。"""
+        t = t0
+        while t < t1:
+            for k in range(3):
+                tt = self._env_t(0.07)
+                sig = np.sign(np.sin(2 * np.pi * 2093 * tt)) * 0.5 + np.sin(2 * np.pi * 2093 * tt) * 0.5
+                sig *= np.minimum(1, tt / 0.004) * np.minimum(1, (0.07 - tt) / 0.01)
+                self._add(self.dry, t + k * 0.11, _pan(sig * vel, 0.1))
+            t += 0.5
+
+    def whoosh(self, t, dur=0.28, vel=0.16, up=True):
+        n = int(dur * SR)
+        tt = np.arange(n) / SR
+        sig = self._noise(n, 400, 7000)
+        env = np.sin(np.pi * tt / dur) ** 2 * (tt / dur if up else 1 - tt / dur + 0.3)
+        self._add(self.dry, t, _pan(sig * env * vel, 0.2))
+
+    def impact(self, t, vel=0.45):
+        """ドンッ（低い衝撃＋ノイズ）。"""
+        tt = self._env_t(0.9)
+        f = 38 + 70 * np.exp(-tt * 18)
+        low = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-tt * 4.5)
+        nz = self._noise(len(tt), 80, 3000) * np.exp(-tt * 14) * 0.6
+        self._add(self.dry, t, _pan((low + nz) * vel, 0))
+
+    def scratch(self, t, vel=0.2):
+        """レコードのキュッ（止まる）。"""
+        dur = 0.32
+        tt = self._env_t(dur)
+        f = 900 * (1 - tt / dur) ** 2 + 80
+        ph = 2 * np.pi * np.cumsum(f) / SR
+        sig = (np.sin(ph) + 0.6 * self._noise(len(tt), 500, 4000)) * np.exp(-tt * 3)
+        self._add(self.dry, t, _pan(sig * vel, 0))
+
+    def tick(self, t, vel=0.12, hi=True):
+        tt = self._env_t(0.03)
+        sig = np.sin(2 * np.pi * (3200 if hi else 2400) * tt) * np.exp(-tt * 220)
+        self._add(self.dry, t, _pan(sig * vel, 0.3 if hi else -0.3))
+
+    def ding(self, t, vel=0.2):
+        """通知の ピコン。"""
+        for k, f in enumerate((1568, 2093)):
+            tt = self._env_t(0.5)
+            sig = np.sin(2 * np.pi * f * tt) * np.exp(-tt * 9) + 0.3 * np.sin(4 * np.pi * f * tt) * np.exp(-tt * 20)
+            self._add(self.dry, t + k * 0.09, _pan(sig * vel, 0.15))
+
     def chords(self, prog, vel=0.55):
         """prog = [(開始, 終了, ["C3","E3","G3"]), ...]"""
         for t0, t1, notes in prog:

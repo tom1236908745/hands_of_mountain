@@ -167,7 +167,8 @@ def main():
                 w.writeframes((np.clip(mix, -1, 1) * 32767).astype("<i2").tobytes())
         else:
             print(f"♪ 音楽を合成中…（音色：{audio_mod.STYLES[audio_mod.STYLE]['label']}）")
-            load(score_path, "score").build().write(audio)
+            score_mod = load(score_path, "score")
+            score_mod.build().write(audio, fade_out=getattr(score_mod, "FADE_OUT", 2.0))
         print(f"  → {audio}")
     else:
         audio = None
