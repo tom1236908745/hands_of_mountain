@@ -1,7 +1,12 @@
 """ep12『億劫』の音（曲もこの中で作る：マリンバ＋かるいリズム・テンポ120＝1拍0.5秒。カットの切りかえは拍の頭）。"""
-from audio import Mix
+import sys
+from pathlib import Path
 
-DURATION = 33.0
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import pace  # noqa: E402
+from audio import Mix  # noqa: E402
+
+DURATION = 33.0 + pace.EXTRA
 FADE_OUT = 0.05          # 最後はアラームで最初につながる（ループ）ので フェードしない
 B = 0.5                  # 1拍
 
@@ -54,8 +59,15 @@ def roll(m, note, t0, t1, vel=0.2, step=0.07):
         t += step
 
 
+class PacedMix(Mix):
+    """書いてある秒（story 時間）を 動画の秒に直して鳴らす（音そのものは のばさない）。"""
+
+    def _add(self, bus, t, stereo):
+        super()._add(bus, pace.to_out(t), stereo)
+
+
 def build() -> Mix:
-    m = Mix(DURATION, seed=12)
+    m = PacedMix(DURATION, seed=12)
     bright = ["C3 E4+G4", "A2 C4+E4", "F2 A3+C4", "G2 B3+D4"]
 
     # ---- 0〜6秒：月曜の朝（明るいけど あわただしい）

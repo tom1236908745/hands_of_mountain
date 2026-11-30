@@ -10,15 +10,16 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ANIME = HERE.parent.parent
-sys.path[:0] = [str(ANIME), str(ANIME / "cast")]
+sys.path[:0] = [str(HERE), str(ANIME), str(ANIME / "cast")]
 
 import neko  # noqa: E402
+import pace  # noqa: E402
 import pop as P  # noqa: E402
 from engine import MINCHO, Cam, Frame, clamp, ease_in_out, ease_out, lerp, seg  # noqa: E402
 
 FPS = 30
 SIZE = (1080, 1920)
-DURATION = 33.0
+DURATION = 33.0 + pace.EXTRA     # 用語の説明だけ ゆっくり（pace.py）
 CAPTIONS = []          # 字幕は pop.telop で各カットの中に描く
 
 
@@ -280,6 +281,10 @@ CUTS = [
 
 
 def render(t):
+    return render_story(pace.to_story(t))
+
+
+def render_story(t):
     if t >= 32.5:                                   # 最後の0.5秒：最初のアラームにもどる（ループ）
         return P.compose(c_phone(t, t - 32.5, loop=True))
     for t0, t1, fn in CUTS:
