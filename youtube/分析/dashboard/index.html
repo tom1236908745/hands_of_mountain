@@ -49,6 +49,37 @@
   .kn th:first-child, .kn td:first-child { text-align: left; }
   .kn th { font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
   .kn-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--cds-gap-xl); }
+
+  /* 投稿キット */
+  .kp { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: calc(var(--cds-radius) * 2); padding: var(--cds-pad-lg); display: grid; gap: var(--cds-gap-lg); }
+  .kp-picks { display: flex; gap: var(--cds-gap-sm); overflow-x: auto; padding-bottom: 2px; min-height: 58px; }
+  .kp-pick { flex: 0 0 auto; display: grid; gap: 2px; text-align: left; font: inherit; color: var(--color-fg); background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: 8px 14px; cursor: pointer; }
+  .kp-pick small { font-size: 11px; color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+  .kp-pick b { font-weight: var(--cds-font-weight-medium); }
+  .kp-pick[aria-pressed="true"] { border-color: var(--color-fg); box-shadow: inset 0 0 0 1px var(--color-fg); }
+  .kp-pick .done { color: var(--color-ok); }
+  .kp-main { display: grid; grid-template-columns: minmax(130px, 200px) minmax(0, 1fr); gap: var(--cds-gap-lg); align-items: start; }
+  @media (max-width: 560px) { .kp-main { grid-template-columns: minmax(0, 1fr); } .kp-side { grid-template-columns: 110px minmax(0, 1fr); align-items: start; } }
+  .kp-side { display: grid; gap: var(--cds-gap-md); }
+  .kp-cover { aspect-ratio: 9 / 16; border-radius: var(--cds-radius); overflow: hidden; background: var(--cds-chart-grid); }
+  .kp-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .kp-when { display: grid; gap: 4px; }
+  .kp-when .lab { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .kp-when .date { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: 1.5rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .kp-when .type { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .kp-blocks { display: grid; gap: var(--cds-gap-md); min-width: 0; }
+  .kp-block { border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-bg); overflow: hidden; }
+  .kp-bhead { display: flex; align-items: center; gap: var(--cds-gap-sm); padding: 8px 10px 8px 14px; border-bottom: 1px solid var(--color-border-line); }
+  .kp-step { flex: 0 0 auto; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: var(--cds-font-weight-medium); background: var(--color-fg); color: var(--color-bg); }
+  .kp-bhead .name { font-weight: var(--cds-font-weight-medium); }
+  .kp-bhead .where { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .kp-bhead .count { margin-left: auto; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .kp-copy { flex: 0 0 auto; font: inherit; font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); border: 0; border-radius: 999px; padding: 6px 14px; cursor: pointer; background: var(--color-fg); color: var(--color-bg); }
+  .kp-copy.ok { background: var(--color-ok); }
+  .kp-text { display: block; box-sizing: border-box; width: 100%; border: 0; resize: vertical; background: transparent; color: var(--color-fg); font: inherit; line-height: 1.75; padding: 10px 14px; field-sizing: content; min-height: 3.2em; }
+  .kp-text:focus { outline: 2px solid var(--color-fg-muted); outline-offset: -2px; }
+  .kp-tips { margin: 0; padding-left: 1.3em; display: grid; gap: 4px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); line-height: 1.7; }
+  .kp details summary { cursor: pointer; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
 </style>
 
 <div class="kn">
@@ -77,6 +108,60 @@
       <span class="lab">作りおき（完成・まだ出していない）</span>
       <span class="big" data-draw="k-ready" data-source="summary" data-field="ready">—</span>
       <span class="sub">毎日1本なら、この日数ぶん出せる</span>
+    </div>
+  </section>
+
+  <section id="post-kit">
+    <h2>投稿キット</h2>
+    <p class="kn-note">動画をえらんで、①〜③を上から順に「コピー」→ YouTube に貼りつけ。</p>
+    <div class="kp">
+      <div class="kp-picks" role="group" aria-label="投稿する動画" data-draw="kp-picks" data-source="posts episodes"></div>
+      <div class="kp-main">
+        <div class="kp-side">
+          <div class="kp-cover" data-draw="kp-cover" data-source="episodes"></div>
+          <div class="kp-when">
+            <span class="lab">投稿する日</span>
+            <span class="date" data-draw="kp-date">—</span>
+            <span class="type" data-draw="kp-type">—</span>
+          </div>
+        </div>
+        <div class="kp-blocks">
+          <div class="kp-block" id="kp-title-block">
+            <div class="kp-bhead">
+              <span class="kp-step">1</span>
+              <span><span class="name">タイトル</span>　<span class="where">アップロード画面の「タイトル」へ</span></span>
+              <span class="count" data-draw="kp-title-count">—</span>
+              <button type="button" class="kp-copy" data-copy="kp-title"><span>コピー</span><span hidden>コピーしました ✓</span></button>
+            </div>
+            <textarea class="kp-text" id="kp-title" rows="1" aria-label="タイトル" data-draw="kp-title" data-source="posts" data-field="title"></textarea>
+          </div>
+          <div class="kp-block" id="kp-desc-block">
+            <div class="kp-bhead">
+              <span class="kp-step">2</span>
+              <span><span class="name">説明文</span>　<span class="where">「説明」の欄へ</span></span>
+              <button type="button" class="kp-copy" data-copy="kp-desc"><span>コピー</span><span hidden>コピーしました ✓</span></button>
+            </div>
+            <textarea class="kp-text" id="kp-desc" rows="3" aria-label="説明文" data-draw="kp-desc" data-source="posts" data-field="description"></textarea>
+          </div>
+          <div class="kp-block" id="kp-comment-block">
+            <div class="kp-bhead">
+              <span class="kp-step">3</span>
+              <span><span class="name">固定コメント</span>　<span class="where">公開したあと コメントして「固定」</span></span>
+              <button type="button" class="kp-copy" data-copy="kp-comment"><span>コピー</span><span hidden>コピーしました ✓</span></button>
+            </div>
+            <textarea class="kp-text" id="kp-comment" rows="8" aria-label="固定コメント" data-draw="kp-comment" data-source="posts" data-field="comment"></textarea>
+          </div>
+        </div>
+      </div>
+      <details>
+        <summary>投稿のときに いっしょにやること</summary>
+        <ol class="kp-tips">
+          <li>夜20〜22時に公開（予約投稿でもOK）。</li>
+          <li>サムネイルは動画の中から、左のカバーに近い場面をえらぶ。</li>
+          <li>公開したら③をコメントして、︙ →「固定」。</li>
+          <li>次の日に 再生回数・視聴を続けた割合・高評価を見て、Claude に伝える。</li>
+        </ol>
+      </details>
     </div>
   </section>
 
@@ -271,6 +356,97 @@
       return card;
     }));
     if (!rows.length) el.textContent = 'この条件の動画はありません。';
+  });
+
+  // ---- 投稿キット ----
+  KN.week = ['日', '月', '火', '水', '木', '金', '土'];
+  KN.postRows = () => {
+    const d = dash.data('posts');
+    return d.status === 'ok' ? d.data.slice().sort((a, b) => String(a.post_date).localeCompare(String(b.post_date))) : [];
+  };
+  KN.epStatus = (ep) => {
+    const e = dash.data('episodes');
+    const r = e.status === 'ok' ? e.data.find((x) => x.ep === ep) : null;
+    return r || {};
+  };
+  KN.postCur = () => {
+    const rows = KN.postRows();
+    if (!rows.length) return null;
+    let r = rows.find((x) => x.ep === KN.postEp);
+    if (!r) r = rows.find((x) => KN.epStatus(x.ep).status !== '公開中') || rows[0];
+    return r;
+  };
+  KN.kpDraws = ['kp-picks', 'kp-cover', 'kp-date', 'kp-type', 'kp-title', 'kp-title-count', 'kp-desc', 'kp-comment'];
+
+  dash.draw('kp-picks', (el) => {
+    const d = dash.data('posts');
+    el.classList.toggle('dash-skeleton', d.status === 'loading');
+    if (d.status !== 'ok') { el.textContent = d.status === 'error' ? '投稿文を読みこめませんでした。' : '—'; return; }
+    const cur = KN.postCur();
+    el.replaceChildren(...KN.postRows().map((r) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'kp-pick';
+      b.setAttribute('aria-pressed', cur && cur.ep === r.ep ? 'true' : 'false');
+      const posted = KN.epStatus(r.ep).status === '公開中';
+      const sm = document.createElement('small');
+      sm.textContent = KN.dateJa(r.post_date) + '（' + KN.week[new Date(r.post_date + 'T00:00:00').getDay()] + '）・' + r.ep;
+      const w = document.createElement('b'); w.textContent = r.word;
+      w.dataset.source = 'posts'; w.dataset.field = 'word'; w.dataset.where = 'ep=' + encodeURIComponent(r.ep);
+      b.append(sm, w);
+      if (posted) { const ok = document.createElement('small'); ok.className = 'done'; ok.textContent = '✓ 投稿ずみ'; b.append(ok); }
+      b.onclick = () => { KN.postEp = r.ep; KN.kpDraws.forEach((n) => dash.draw(n)); };
+      return b;
+    }));
+  });
+
+  dash.draw('kp-cover', (el) => {
+    const cur = KN.postCur();
+    el.replaceChildren();
+    const c = cur && KN.epStatus(cur.ep).cover;
+    if (typeof c === 'string' && c.startsWith('/_blob/')) {
+      const img = document.createElement('img'); img.src = c; img.alt = cur.word + 'のカバー';
+      el.appendChild(img);
+    }
+  });
+
+  const kpField = (name, fn) => dash.draw(name, (el) => {
+    const d = dash.data('posts');
+    el.classList.toggle('dash-skeleton', d.status === 'loading');
+    const cur = d.status === 'ok' ? KN.postCur() : null;
+    if (el.dataset.field) el.dataset.where = cur ? 'ep=' + encodeURIComponent(cur.ep) : '';
+    fn(el, cur);
+  });
+  kpField('kp-date', (el, r) => {
+    el.textContent = r ? KN.dateJa(r.post_date) + '（' + KN.week[new Date(r.post_date + 'T00:00:00').getDay()] + '）' + (r.post_time || '') : '—';
+  });
+  kpField('kp-type', (el, r) => { el.textContent = r ? r.ep + '・型' + r.type : '—'; });
+  const fitRows = (el) => { el.rows = Math.max(1, String(el.value).split('\n').length); };
+  kpField('kp-title', (el, r) => { el.value = r ? r.title : ''; fitRows(el); });
+  kpField('kp-desc', (el, r) => { el.value = r ? r.description : ''; fitRows(el); });
+  kpField('kp-comment', (el, r) => { el.value = r ? r.comment : ''; fitRows(el); });
+  kpField('kp-title-count', (el, r) => {
+    const n = r ? [...r.title].length : 0;
+    el.textContent = r ? n + ' / 100 文字' : '—';
+    el.style.color = n > 100 ? 'var(--color-bad)' : '';
+  });
+
+  // コピー（ボタンは HTML にあるので、ここでは聞くだけ・hidden の切りかえだけ）
+  KN.copyText = async (ta) => {
+    try { await navigator.clipboard.writeText(ta.value); return true; } catch (e) { /* 下でやりなおす */ }
+    try { ta.focus(); ta.select(); return document.execCommand('copy'); } catch (e) { return false; }
+  };
+  document.querySelectorAll('#dash-root .kp-copy').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const ta = document.getElementById(btn.dataset.copy);
+      if (!ta) return;
+      const ok = await KN.copyText(ta);
+      if (!ok) { ta.focus(); ta.select(); return; }
+      const [a, b] = btn.querySelectorAll('span');
+      if (a && b) { a.hidden = true; b.hidden = false; }
+      btn.classList.add('ok');
+      clearTimeout(btn._t);
+      btn._t = setTimeout(() => { if (a && b) { a.hidden = false; b.hidden = true; } btn.classList.remove('ok'); }, 1600);
+    });
   });
 
   // 目標までの道のり
