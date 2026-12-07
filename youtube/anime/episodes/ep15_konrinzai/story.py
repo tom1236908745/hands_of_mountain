@@ -1,4 +1,4 @@
-"""ep16『金輪際』— 金輪際、残業しない！（会社員シリーズ・25秒版。仕様は spec.md）。"""
+"""ep15『金輪際』— 金輪際、残業しない！（会社員シリーズ・25秒版。仕様は spec.md）。"""
 from __future__ import annotations
 
 import math

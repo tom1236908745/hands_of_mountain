@@ -1,4 +1,4 @@
-"""ep14『蛇足』の効果音（曲は meta.yaml の music:）。"""
+"""ep16『蛇足』の効果音（曲は meta.yaml の music:）。"""
 from audio import Mix
 
 DURATION = 37.0

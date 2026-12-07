@@ -1,4 +1,4 @@
-"""ep14『蛇足』— ヘビの絵きょうそう（仕様は spec.md）。"""
+"""ep16『蛇足』— ヘビの絵きょうそう（仕様は spec.md）。"""
 from __future__ import annotations
 
 import math

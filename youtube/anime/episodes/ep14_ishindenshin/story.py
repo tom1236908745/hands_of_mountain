@@ -1,4 +1,4 @@
-"""ep15『以心伝心』— くろの背中（仕様は spec.md）。"""
+"""ep14『以心伝心』— くろの背中（仕様は spec.md）。"""
 from __future__ import annotations
 
 import math

@@ -1,4 +1,4 @@
-"""ep15『以心伝心』の効果音（曲は meta.yaml の music:）。"""
+"""ep14『以心伝心』の効果音（曲は meta.yaml の music:）。"""
 from audio import Mix
 
 DURATION = 37.2
